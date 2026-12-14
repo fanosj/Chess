@@ -4,7 +4,7 @@ public class Bishop extends Piece {
     }
     @Override
     public boolean canMove(int toX, int toY) {
-        if(Math.abs(toX-c.getX()) == Math.abs(toY-c.getY())) {
+        if(Math.abs(toX-c.getX()) == Math.abs(toY-c.getY()) && toX != c.getX()) {
             int xdir = toX-c.getX() > 0 ? 1 : -1;
             int ydir = toY-c.getY() > 0 ? 1 : -1;
             int Xcopy = c.getX();
@@ -14,9 +14,7 @@ public class Bishop extends Piece {
                 Ycopy += ydir;
                 if(table.isTherePieceAt(Xcopy, Ycopy)) return false;
             }
-            if(!table.isTherePieceAt(toX, toY) || !isSameColor(table.getPieceAt(toX, toY))) {
-                return true;
-            }
+            return !table.isTherePieceAt(toX, toY) || !isSameColor(table.getPieceAt(toX, toY));
         }
         return false;
     }

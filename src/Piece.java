@@ -1,8 +1,10 @@
 public abstract class Piece {
     protected Coordinate c;
     protected boolean isWhite;
+    protected boolean moved;
     Table table;
     protected Piece(Coordinate c, Boolean isWhite, Table table) {
+        this.moved = false;
         this.table = table;
         this.c = c;
         this.isWhite = isWhite;
@@ -17,5 +19,11 @@ public abstract class Piece {
             return false;
         }
         return this.isWhite == other.isWhite;
+    }
+    public boolean getMoved() {
+        return moved;
+    }
+    public void setMoved(boolean moved) {
+        this.moved = moved;
     }
 }

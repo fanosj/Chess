@@ -3,12 +3,33 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Table {
-    List<Piece> pieces;
+    List<Piece> pieces = new ArrayList<Piece>();
     private int row;
     private int column;
     public boolean isWhiteTurn = true;
-    public Table(List<Piece> pieces, int row, int column, boolean whiteTurn) {
-        this.pieces = pieces;
+    public Table(int row, int column, boolean whiteTurn) {
+        this.pieces.add(new Rook(new Coordinate(0, 0), false, this));
+        this.pieces.add(new Knight(new Coordinate(1, 0), false, this));
+        this.pieces.add(new Bishop(new Coordinate(2, 0), false, this));
+        this.pieces.add(new Queen(new Coordinate(3, 0), false, this));
+        this.pieces.add(new King(new Coordinate(4, 0), false, this, false));
+        this.pieces.add(new Bishop(new Coordinate(5, 0), false, this));
+        this.pieces.add(new Knight(new Coordinate(6, 0), false, this));
+        this.pieces.add(new Rook(new Coordinate(7, 0), false, this));
+        for (int y = 0; y < 8; y++) {
+            this.pieces.add(new Pawn(new Coordinate(y, 1), false, this, false));
+        }
+        for (int y = 0; y < 8; y++) {
+            this.pieces.add(new Pawn(new Coordinate(y, 6), true, this, false));
+        }
+        this.pieces.add(new Rook(new Coordinate(0, 7), true, this));
+        this.pieces.add(new Knight(new Coordinate(1, 7), true, this));
+        this.pieces.add(new Bishop(new Coordinate(2, 7), true, this));
+        this.pieces.add(new Queen(new Coordinate(3, 7), true, this));
+        this.pieces.add(new King(new Coordinate(4, 7), true, this, false));
+        this.pieces.add(new Bishop(new Coordinate(5, 7), true, this));
+        this.pieces.add(new Knight(new Coordinate(6, 7), true, this));
+        this.pieces.add(new Rook(new Coordinate(7, 7), true, this));
         this.row = row;
         this.column = column;
         this.isWhiteTurn = whiteTurn;
@@ -49,10 +70,10 @@ public class Table {
         }
         return false;
     }
-    public void movePieceTo(Piece piece, int toX, int toY) {
+    public boolean movePieceTo(Piece piece, int toX, int toY) {
         List<Piece> tempPieces = new ArrayList<>(pieces);
         if(!piece.canMove(toX, toY)) {
-            return;
+            return false;
         }
         int oldx = piece.getC().getX();
         int oldy = piece.getC().getY();
@@ -61,13 +82,15 @@ public class Table {
         if(isInCheck(piece.isWhite)) {
             pieces = tempPieces;
             piece.setC(new Coordinate(oldx, oldy));
-            return;
+            return false;
         }
         if(isInCheck(!piece.isWhite)) {
             if(isCheckMate(!piece.isWhite)) {
                 System.out.println((piece.isWhite ? "White" : "Black") + " wins by checkmate!");
             }
         }
+        piece.setMoved(true);
+        return true;
     }
     public void listPieces() {
         for (Piece piece : pieces) {
