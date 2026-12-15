@@ -49,6 +49,18 @@ public class Table {
         return false;
     }
 
+    public List<Coordinate> getAllMoves(Piece piece){
+        List<Coordinate> moves = new ArrayList<>();
+        for(int x=0; x<column; x++) {
+            for(int y=0; y<row; y++) {
+                if(simulateMove(piece, x, y)) {
+                    moves.add(new Coordinate(x,y));
+                }
+            }
+        }
+        return moves;
+    }
+
     public Piece getPieceAt(int x, int y) {
         if(x < 0 || x >= column || y < 0 || y >= row) {
             return null;
@@ -70,26 +82,51 @@ public class Table {
         }
         return false;
     }
-    public boolean movePieceTo(Piece piece, int toX, int toY) {
-        List<Piece> tempPieces = new ArrayList<>(pieces);
-        if(!piece.canMove(toX, toY)) {
-            return false;
+    public boolean canBeAttacked(int x, int y, boolean isWhite){
+        for(Piece piece : pieces) {
+            if(piece.isWhite != isWhite && piece.canMove(x, y) ) return true;
         }
-        int oldx = piece.getC().getX();
-        int oldy = piece.getC().getY();
-        boolean deleted = deleteAt(toX, toY);
-        piece.setC(new Coordinate(toX, toY));
-        if(isInCheck(piece.isWhite)) {
-            pieces = tempPieces;
-            piece.setC(new Coordinate(oldx, oldy));
-            return false;
-        }
-        if(isInCheck(!piece.isWhite)) {
-            if(isCheckMate(!piece.isWhite)) {
-                System.out.println((piece.isWhite ? "White" : "Black") + " wins by checkmate!");
-            }
-        }
+        return false;
+    }
+
+    public Move makeMove(Piece piece, int x, int y){
+        Move newMove = new Move(new Coordinate(piece.getC().getX(),piece.getC().getY()), new Coordinate(x,y), piece.getMoved(), piece, getPieceAt(x,y));
+        boolean deleted = deleteAt(x,y);
+        piece.afterMove(newMove);
+        piece.setC(new Coordinate(x, y));
         piece.setMoved(true);
+        return newMove;
+    }
+
+    public void undoMove(Move m){
+        m.movedPiece.setC(m.oldCoords);
+        m.movedPiece.setMoved(m.oldMoveStatus);
+        if(m.attackedPiece != null) {pieces.add(m.attackedPiece);}
+        if(m.castledRook != null) {
+            m.castledRook.setMoved(false);
+            m.castledRook.setC(m.oldRookCoords);
+        }
+    }
+
+    public boolean simulateMove(Piece piece,int x,int y) {
+        if(!piece.canMove(x,y)) {
+            return false;
+        }
+        boolean isLegal = true;
+        Move m = makeMove(piece, x, y);
+        if(isInCheck(piece.isWhite)) isLegal = false;
+        undoMove(m);
+        return isLegal;
+    }
+
+    public boolean movePieceTo(Piece piece, int toX, int toY) {
+        if(!simulateMove(piece, toX, toY)) {
+            return false;
+        }
+        makeMove(piece, toX, toY);
+        if(isCheckMate(!piece.isWhite)) {
+            System.out.println((piece.isWhite ? "White" : "Black") + " wins by checkmate!");
+        }
         return true;
     }
     public void listPieces() {
@@ -117,38 +154,13 @@ public class Table {
             }
         }
         if(king == null) return false;
-        for(Piece piece : pieces) {
-            if(piece.getIsWhite() != isWhite) {
-                if(piece.canMove(king.getC().getX(), king.getC().getY())) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return canBeAttacked(king.getC().getX(), king.getC().getY(), isWhite);
     }
 
     public boolean isCheckMate(boolean isWhite){
-        for(Piece piece :pieces) {
-            if(piece.isWhite == isWhite) {
-                for(int x=0; x<column; x++) {
-                    for(int y=0; y<row; y++) {
-                        List<Piece> tempPieces = new ArrayList<>(pieces);
-                        int oldx = piece.getC().getX();
-                        int oldy = piece.getC().getY();
-                        if(piece.canMove(x,y)) {
-                            boolean deleted = deleteAt(x, y);
-                            piece.setC(new Coordinate(x, y));
-                            if(!isInCheck(isWhite)) {
-                                pieces = tempPieces;
-                                piece.setC(new Coordinate(oldx, oldy));
-                                return false;
-                            }
-                            pieces = tempPieces;
-                            piece.setC(new Coordinate(oldx, oldy));
-                        }
-                    }
-                }
-            }
+        if(!isInCheck(isWhite)) return false;
+        for(Piece piece :new ArrayList<>(pieces)) {
+            if(piece.isWhite == isWhite && !getAllMoves(piece).isEmpty()) return false;
         }
         return true;
     }

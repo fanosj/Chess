@@ -26,4 +26,5 @@ public abstract class Piece {
     public void setMoved(boolean moved) {
         this.moved = moved;
     }
+    public void afterMove(Move m){}
 }
