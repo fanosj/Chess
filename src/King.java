@@ -32,7 +32,7 @@ public class King extends Piece{
             Piece rook = table.getPieceAt(dir > 0 ? table.getColumn() - 1 : 0, c.getY());
             m.castledRook = rook;
             m.oldRookCoords = new Coordinate(rook.c.getX(), rook.c.getY());
-            rook.setC(new Coordinate(m.newCoords.getX() + dir, c.getY()));
+            rook.setC(new Coordinate(m.newCoords.getX() - dir, c.getY()));
             rook.setMoved(true);
         }
     }

@@ -6,6 +6,7 @@ public class Move {
     public Piece attackedPiece;
     public Piece castledRook;
     public Coordinate oldRookCoords;
+    public Piece promotedPiece;
     public Move(Coordinate oldCoords, Coordinate newCoords, boolean oldMoveStatus, Piece movedPiece,Piece attackedPiece) {
         this.oldCoords = oldCoords;
         this.newCoords = newCoords;
